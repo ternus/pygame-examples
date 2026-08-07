@@ -1,5 +1,8 @@
 # PyGame Lunar Lander
 
+[![CI](https://github.com/incredibleamir-dot/pygame-lunarlander/actions/workflows/ci.yml/badge.svg)](https://github.com/incredibleamir-dot/pygame-lunarlander/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+
 A small arcade-style lunar landing simulation written with [PyGame](https://www.pygame.org/).
 
 Pilot the lander down to a gentle touchdown on the grey platform. Keep the
@@ -18,16 +21,17 @@ destroys the ship.
 
 ## Installation
 
-Requires Python 3.8+ and PyGame 2.1+.
+Requires Python 3.9+ and PyGame 2.1+.
 
 ```bash
-pip install -r requirements.txt
+pip install -e .            # install the game and the `lunar-lander` command
+pip install -e ".[dev]"     # also install pytest and ruff for development
 ```
 
 ## Running the game
 
 ```bash
-python lunarlander.py
+python -m lunarlander        # or just: lunar-lander
 ```
 
 ## Running the tests
@@ -37,20 +41,28 @@ and audio drivers are used automatically via `conftest.py`).
 
 ```bash
 python -m pytest
+ruff check .                 # lint
 ```
 
 ## Project layout
 
 ```
 .
-├── lunarlander.py      # the entire game: physics, sprites, game loop
-├── lunarlander/        # image assets (lander.jpg, lander_flame.jpg)
+├── lunarlander/            # the game package
+│   ├── __init__.py         # public API re-exports
+│   ├── __main__.py         # `python -m lunarlander`
+│   ├── constants.py        # physics/terrain parameters and polled keys
+│   ├── vectors.py          # the `V` 2D vector type
+│   ├── assets.py           # image loading
+│   ├── terrain.py          # procedural sky/moon/boulders, `Moon`, `Boulder`
+│   ├── sprites.py          # the `Lander` sprite
+│   ├── game.py             # `LunarLander` game object + entry point
+│   ├── lander.jpg          # image assets
+│   └── lander_flame.jpg
 ├── tests/
-│   ├── __init__.py
-│   └── test_lunarlander.py   # 39 unit + integration tests
-├── conftest.py         # pytest config; initialises PyGame headlessly
-├── pytest.ini
-├── requirements.txt
+│   └── test_lunarlander.py # 51 unit + integration tests
+├── conftest.py             # pytest config; initialises PyGame headlessly
+├── pyproject.toml          # packaging, ruff and pytest configuration
 └── README.md
 ```
 
@@ -158,10 +170,22 @@ modern PyGame. Besides the port to Python 3, this fork fixes:
     irregular, shaded boulders.
 13. **No time to prepare** — the game now has a *ready* screen; press SPACE
     to launch instead of starting mid-fall.
+14. **Dead keyboard input** — `pygame.key.get_pressed()` is *scancode*-indexed,
+    so keys built from `enumerate(...)` never matched the `K_*` constants.
+    Input is now polled via the `K_*` constants in `pressed_keys`.
+15. **Thrust discarded when fuel ran out mid-frame** — the last partial burn
+    now delivers its impulse (`thrust = burned/dt × exhaust velocity`) instead
+    of being dropped. Also: `V` equality uses `math.isclose`, and `load_image`
+    converts per-pixel-alpha images with `convert_alpha()`.
+16. **Packaged as a proper module** — the single-file `lunarlander.py` was
+    split into a package (`constants`, `vectors`, `assets`, `terrain`,
+    `sprites`, `game`), with `pyproject.toml` for packaging/linting, `ruff`
+    linting and a GitHub Actions CI workflow (badges above).
 
 ## Contributing
 
-- Run `python -m pytest` before pushing — all tests must pass.
+- Run `python -m pytest` and `ruff check .` before pushing — all tests must
+  pass and lint must be clean (CI enforces both).
 - Keep physics in SI units and `dt`-based so behaviour is frame-rate
   independent.
 - Add a test for any new behaviour in `tests/test_lunarlander.py`.

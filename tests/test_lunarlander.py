@@ -15,7 +15,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import lunarlander as ll
 from lunarlander import Boulder, Lander, Moon, V
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
@@ -153,6 +152,26 @@ def test_engine_out_is_noop(lander):
     assert lander.fuel == 0
     # Only gravity acts once the tank is empty.
     assert lander.velocity.y == pytest.approx(-ll.GRAVITY * ll.DEFAULT_DT)
+
+
+def test_mid_frame_fuel_exhaustion_still_thrusts(lander):
+    """Fuel exhausted mid-step must still deliver the partial impulse.
+
+    The tank holds enough for half the frame; that half-burn must produce
+    thrust for the whole step rather than being discarded, so the velocity
+    change is thrust-minus-gravity, not gravity alone.
+    """
+    burn = ll.FUEL_BURN_RATE * ll.DEFAULT_DT * 0.5
+    lander.fuel = burn
+    lander.set_boosting(True)
+    assert lander.boosting is True
+    lander.update(ll.DEFAULT_DT)
+    assert lander.fuel == pytest.approx(0.0, abs=1e-9)
+    assert lander.boosting is False
+    thrust = burn / ll.DEFAULT_DT * ll.EXHAUST_VELOCITY
+    assert thrust / ll.DRY_MASS > ll.GRAVITY  # partial burn beats gravity
+    accel = thrust / ll.DRY_MASS - ll.GRAVITY
+    assert lander.velocity.y == pytest.approx(accel * ll.DEFAULT_DT)
 
 
 def test_thrust_acceleration_rises_as_fuel_burns(lander):
