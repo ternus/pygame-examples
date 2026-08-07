@@ -1,6 +1,4 @@
 # PyGame Lunar Lander
-
-[![CI](https://shields.io)](https://github.com/incredibleamir-dot/pygame-lunarlander/actions)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
 
 A small arcade-style lunar landing simulation written with [PyGame](https://www.pygame.org/).
