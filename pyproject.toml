@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pygame-lunarlander"
+version = "2.0.0"
+description = "A realistic lunar landing simulation built with PyGame."
+readme = "README.md"
+requires-python = ">=3.9"
+keywords = ["pygame", "game", "lunar lander", "simulation"]
+dependencies = ["pygame>=2.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "ruff>=0.4"]
+
+[project.scripts]
+lunar-lander = "lunarlander:main"
+
+[tool.setuptools]
+packages = ["lunarlander"]
+
+[tool.setuptools.package-data]
+lunarlander = ["*.jpg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+# main.py is a local convenience launcher, not part of the packaged/linted code.
+extend-exclude = ["main.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
